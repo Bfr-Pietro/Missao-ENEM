@@ -1,0 +1,2145 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Missão ENEM</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink: #F9A8C9;
+    --pink-dark: #e87db0;
+    --blue: #A8D8F0;
+    --blue-dark: #6bb8e0;
+    --mint: #E8F8F5;
+    --bg: #EEF9FB;
+    --dark: #1a1a2e;
+    --white: #ffffff;
+    --gray: #888;
+    --gold: #FFD700;
+    --success: #4CAF50;
+    --warning: #FF9800;
+    --danger: #f44336;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--dark);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ===== BUBBLES BG ===== */
+  .bg-bubbles {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .bubble {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.15;
+    animation: floatBubble linear infinite;
+  }
+  @keyframes floatBubble {
+    0% { transform: translateY(100vh) scale(0); opacity: 0; }
+    10% { opacity: 0.15; }
+    90% { opacity: 0.1; }
+    100% { transform: translateY(-150px) scale(1); opacity: 0; }
+  }
+
+  /* ===== SCREENS ===== */
+  .screen {
+    display: none;
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+  }
+  .screen.active { display: flex; flex-direction: column; }
+
+  /* ===== AUTH SCREEN ===== */
+  #authScreen {
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .auth-container {
+    background: white;
+    border-radius: 32px;
+    padding: 40px;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: 0 20px 60px rgba(249,168,201,0.3);
+    border: 3px solid var(--pink);
+    position: relative;
+    overflow: hidden;
+  }
+  .auth-container::before {
+    content: '';
+    position: absolute;
+    top: -50px; right: -50px;
+    width: 150px; height: 150px;
+    background: var(--pink);
+    border-radius: 50%;
+    opacity: 0.15;
+  }
+  .auth-container::after {
+    content: '';
+    position: absolute;
+    bottom: -40px; left: -40px;
+    width: 120px; height: 120px;
+    background: var(--blue);
+    border-radius: 50%;
+    opacity: 0.2;
+  }
+
+  .logo-area {
+    text-align: center;
+    margin-bottom: 30px;
+  }
+  .logo-area img {
+    width: 160px;
+    filter: drop-shadow(0 4px 12px rgba(249,168,201,0.4));
+  }
+
+  .auth-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 24px;
+    background: var(--bg);
+    padding: 6px;
+    border-radius: 16px;
+  }
+  .auth-tab {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    background: transparent;
+    border-radius: 12px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.3s;
+    color: var(--gray);
+  }
+  .auth-tab.active {
+    background: white;
+    color: var(--pink-dark);
+    box-shadow: 0 4px 12px rgba(249,168,201,0.3);
+  }
+
+  .form-group { margin-bottom: 16px; }
+  .form-group label {
+    display: block;
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--dark);
+    margin-bottom: 6px;
+  }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%;
+    padding: 12px 16px;
+    border: 2px solid #e0e0e0;
+    border-radius: 14px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 14px;
+    transition: all 0.3s;
+    outline: none;
+    background: var(--bg);
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    border-color: var(--pink);
+    box-shadow: 0 0 0 4px rgba(249,168,201,0.15);
+  }
+
+  .btn-primary {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, var(--pink-dark), var(--blue-dark));
+    color: white;
+    border: none;
+    border-radius: 16px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 18px;
+    cursor: pointer;
+    transition: all 0.3s;
+    letter-spacing: 1px;
+    box-shadow: 0 6px 20px rgba(249,168,201,0.4);
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 28px rgba(249,168,201,0.5);
+  }
+  .btn-primary:active { transform: translateY(0); }
+
+  .btn-secondary {
+    padding: 10px 20px;
+    background: white;
+    color: var(--pink-dark);
+    border: 2px solid var(--pink);
+    border-radius: 14px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .btn-secondary:hover {
+    background: var(--pink);
+    color: white;
+  }
+
+  .btn-danger {
+    padding: 10px 20px;
+    background: white;
+    color: var(--danger);
+    border: 2px solid var(--danger);
+    border-radius: 14px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .btn-danger:hover { background: var(--danger); color: white; }
+
+  .error-msg {
+    background: #ffe0e0;
+    color: var(--danger);
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-top: 12px;
+    display: none;
+  }
+  .error-msg.show { display: block; }
+
+  /* ===== MAIN APP ===== */
+  #appScreen { flex-direction: column; }
+
+  /* TOP NAV */
+  .top-nav {
+    background: white;
+    padding: 0 24px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 4px 20px rgba(249,168,201,0.2);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 3px solid var(--pink);
+  }
+  .nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .nav-logo img { height: 40px; }
+  .nav-logo span {
+    font-family: 'Fredoka One', cursive;
+    font-size: 20px;
+    background: linear-gradient(135deg, var(--pink-dark), var(--blue-dark));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .nav-user {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .nav-avatar {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--pink), var(--blue));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+    border: 2px solid var(--pink-dark);
+  }
+  .nav-points {
+    background: linear-gradient(135deg, var(--gold), #FFA500);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-weight: 800;
+    font-size: 14px;
+    color: white;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* BOTTOM NAV */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: white;
+    display: flex;
+    border-top: 3px solid var(--pink);
+    z-index: 100;
+    box-shadow: 0 -4px 20px rgba(249,168,201,0.2);
+  }
+  .nav-item {
+    flex: 1;
+    padding: 10px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    transition: all 0.3s;
+    border: none;
+    background: transparent;
+    font-family: 'Nunito', sans-serif;
+  }
+  .nav-item .nav-icon { font-size: 22px; }
+  .nav-item .nav-label { font-size: 10px; font-weight: 700; color: var(--gray); }
+  .nav-item.active .nav-label { color: var(--pink-dark); }
+  .nav-item.active .nav-icon { transform: scale(1.2); }
+
+  /* CONTENT */
+  .content {
+    flex: 1;
+    padding: 20px;
+    padding-bottom: 80px;
+    overflow-y: auto;
+  }
+
+  /* ===== TABS ===== */
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* ===== CARDS ===== */
+  .card {
+    background: white;
+    border-radius: 24px;
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 6px 24px rgba(168,216,240,0.2);
+    border: 2px solid transparent;
+    transition: all 0.3s;
+  }
+  .card:hover { border-color: var(--pink); transform: translateY(-2px); }
+
+  .card-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 18px;
+    color: var(--dark);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* ===== HOME / DASHBOARD ===== */
+  .streak-card {
+    background: linear-gradient(135deg, var(--pink-dark) 0%, var(--blue-dark) 100%);
+    border-radius: 24px;
+    padding: 24px;
+    color: white;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .streak-card::before {
+    content: '🔥';
+    position: absolute;
+    right: 20px; top: 50%;
+    transform: translateY(-50%);
+    font-size: 80px;
+    opacity: 0.2;
+  }
+  .streak-number {
+    font-family: 'Fredoka One', cursive;
+    font-size: 56px;
+    line-height: 1;
+  }
+  .streak-label { font-size: 14px; opacity: 0.9; font-weight: 600; }
+  .streak-sub { font-size: 12px; opacity: 0.7; margin-top: 4px; }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .stat-card {
+    background: white;
+    border-radius: 20px;
+    padding: 18px;
+    text-align: center;
+    box-shadow: 0 4px 16px rgba(168,216,240,0.2);
+    border: 2px solid var(--blue);
+  }
+  .stat-icon { font-size: 28px; margin-bottom: 6px; }
+  .stat-value { font-family: 'Fredoka One', cursive; font-size: 28px; color: var(--dark); }
+  .stat-label { font-size: 11px; font-weight: 700; color: var(--gray); }
+
+  /* ===== STUDY REQUEST ===== */
+  .upload-area {
+    border: 3px dashed var(--pink);
+    border-radius: 20px;
+    padding: 30px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s;
+    background: var(--bg);
+  }
+  .upload-area:hover { background: rgba(249,168,201,0.1); border-color: var(--pink-dark); }
+  .upload-area .upload-icon { font-size: 48px; margin-bottom: 12px; }
+  .upload-area p { font-weight: 700; color: var(--gray); font-size: 14px; }
+  #fileInput { display: none; }
+
+  .preview-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .preview-img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 12px;
+    border: 2px solid var(--pink);
+  }
+
+  /* STATUS BADGES */
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .status-pending { background: #FFF3E0; color: var(--warning); }
+  .status-ready { background: #E8F5E9; color: var(--success); }
+  .status-done { background: #E3F2FD; color: var(--blue-dark); }
+  .status-rejected { background: #FFEBEE; color: var(--danger); }
+
+  /* ===== MINI GAMES ===== */
+  .game-card {
+    background: white;
+    border-radius: 24px;
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 6px 24px rgba(168,216,240,0.2);
+    border: 2px solid var(--blue);
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .game-card:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(168,216,240,0.35); }
+  .game-card.played { opacity: 0.6; border-color: #e0e0e0; }
+  .game-header { display: flex; justify-content: space-between; align-items: center; }
+  .game-title { font-family: 'Fredoka One', cursive; font-size: 20px; }
+  .game-points { background: var(--gold); color: var(--dark); padding: 4px 12px; border-radius: 20px; font-weight: 800; font-size: 13px; }
+
+  /* QUIZ MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.5);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal {
+    background: white;
+    border-radius: 28px;
+    padding: 28px;
+    width: 100%;
+    max-width: 480px;
+    max-height: 80vh;
+    overflow-y: auto;
+    position: relative;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    border: 3px solid var(--pink);
+  }
+  .modal-close {
+    position: absolute;
+    top: 16px; right: 16px;
+    background: var(--bg);
+    border: none;
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    font-size: 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 22px;
+    margin-bottom: 20px;
+    padding-right: 40px;
+  }
+
+  .quiz-question { font-weight: 700; font-size: 16px; margin-bottom: 16px; line-height: 1.5; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-option {
+    padding: 12px 16px;
+    border: 2px solid #e0e0e0;
+    border-radius: 14px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 14px;
+    transition: all 0.3s;
+    background: var(--bg);
+  }
+  .quiz-option:hover { border-color: var(--pink); background: rgba(249,168,201,0.1); }
+  .quiz-option.correct { border-color: var(--success); background: #E8F5E9; color: var(--success); }
+  .quiz-option.wrong { border-color: var(--danger); background: #FFEBEE; color: var(--danger); }
+
+  /* ===== REWARDS ===== */
+  .reward-card {
+    background: white;
+    border-radius: 24px;
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 6px 24px rgba(168,216,240,0.2);
+    border: 2px solid var(--blue);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    transition: all 0.3s;
+  }
+  .reward-card:hover { border-color: var(--pink); transform: translateY(-2px); }
+  .reward-emoji { font-size: 40px; }
+  .reward-info { flex: 1; }
+  .reward-name { font-weight: 800; font-size: 16px; }
+  .reward-cost { color: var(--pink-dark); font-weight: 700; font-size: 14px; margin-top: 4px; }
+  .reward-desc { color: var(--gray); font-size: 12px; margin-top: 2px; }
+
+  /* ===== ADMIN ===== */
+  .admin-header {
+    background: linear-gradient(135deg, #1a1a2e, #16213e);
+    padding: 20px;
+    border-radius: 24px;
+    color: white;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .admin-badge {
+    background: var(--gold);
+    color: var(--dark);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-weight: 800;
+    font-size: 12px;
+  }
+
+  .request-card {
+    background: white;
+    border-radius: 20px;
+    padding: 18px;
+    margin-bottom: 12px;
+    box-shadow: 0 4px 16px rgba(168,216,240,0.15);
+    border: 2px solid #e0e0e0;
+  }
+  .request-photos {
+    display: flex;
+    gap: 8px;
+    margin: 10px 0;
+    overflow-x: auto;
+  }
+  .request-photos img {
+    width: 70px; height: 70px;
+    object-fit: cover;
+    border-radius: 10px;
+    flex-shrink: 0;
+  }
+  .request-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 90px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--dark);
+    color: white;
+    padding: 12px 24px;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 14px;
+    z-index: 999;
+    opacity: 0;
+    transition: all 0.4s;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* PROFILE */
+  .profile-hero {
+    background: linear-gradient(135deg, var(--pink-dark), var(--blue-dark));
+    border-radius: 28px;
+    padding: 30px 20px;
+    text-align: center;
+    color: white;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .profile-avatar-big {
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    border: 4px solid white;
+    background: rgba(255,255,255,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    font-weight: 800;
+    margin: 0 auto 12px;
+  }
+  .profile-name { font-family: 'Fredoka One', cursive; font-size: 24px; }
+  .profile-email { font-size: 13px; opacity: 0.8; margin-top: 4px; }
+
+  /* POINTS HISTORY */
+  .history-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+  .history-item:last-child { border-bottom: none; }
+  .history-desc { font-weight: 600; font-size: 14px; }
+  .history-date { font-size: 11px; color: var(--gray); margin-top: 2px; }
+  .history-pts { font-family: 'Fredoka One', cursive; font-size: 18px; }
+  .history-pts.plus { color: var(--success); }
+  .history-pts.minus { color: var(--danger); }
+
+  /* WORD GAME */
+  .word-scramble {
+    font-family: 'Fredoka One', cursive;
+    font-size: 36px;
+    text-align: center;
+    letter-spacing: 8px;
+    color: var(--pink-dark);
+    margin: 20px 0;
+  }
+  .word-input {
+    width: 100%;
+    padding: 14px;
+    border: 3px solid var(--pink);
+    border-radius: 16px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 24px;
+    text-align: center;
+    outline: none;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+  }
+
+  /* PROGRESS BAR */
+  .progress-bar {
+    background: #e0e0e0;
+    border-radius: 20px;
+    height: 10px;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--pink-dark), var(--blue-dark));
+    border-radius: 20px;
+    transition: width 0.6s ease;
+  }
+
+  /* SPARKLES */
+  @keyframes sparkle {
+    0%, 100% { opacity: 0; transform: scale(0) rotate(0deg); }
+    50% { opacity: 1; transform: scale(1) rotate(180deg); }
+  }
+  .sparkle {
+    display: inline-block;
+    animation: sparkle 2s infinite;
+  }
+
+  /* ADMIN GAME BUILDER */
+  .game-builder-form input,
+  .game-builder-form textarea,
+  .game-builder-form select {
+    width: 100%;
+    padding: 10px 14px;
+    border: 2px solid #e0e0e0;
+    border-radius: 12px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 14px;
+    margin-bottom: 10px;
+    outline: none;
+    background: var(--bg);
+  }
+  .game-builder-form input:focus,
+  .game-builder-form textarea:focus {
+    border-color: var(--pink);
+  }
+  .option-row { display: flex; gap: 8px; margin-bottom: 8px; }
+  .option-row input { flex: 1; margin-bottom: 0; }
+  .correct-radio { display: flex; align-items: center; gap: 4px; white-space: nowrap; font-size: 12px; font-weight: 700; }
+
+  .section-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 22px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* TABS horizontal */
+  .h-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+  .h-tab {
+    padding: 8px 18px;
+    border: 2px solid var(--pink);
+    background: white;
+    border-radius: 20px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.3s;
+    color: var(--pink-dark);
+  }
+  .h-tab.active { background: var(--pink-dark); color: white; border-color: var(--pink-dark); }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--gray);
+  }
+  .empty-state .empty-icon { font-size: 56px; margin-bottom: 12px; }
+  .empty-state p { font-weight: 600; font-size: 14px; }
+
+  /* ADMIN NAV OVERRIDE */
+  .admin-bottom-nav { border-top-color: var(--gold); }
+  .admin-nav-item.active .nav-label { color: #c9940a; }
+
+  /* CONFETTI */
+  @keyframes confettiFall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+  .confetti-piece {
+    position: fixed;
+    width: 10px; height: 10px;
+    z-index: 9999;
+    pointer-events: none;
+    animation: confettiFall linear forwards;
+  }
+</style>
+</head>
+<body>
+
+<!-- BG Bubbles -->
+<div class="bg-bubbles" id="bgBubbles"></div>
+
+<!-- ===== AUTH SCREEN ===== -->
+<div id="authScreen" class="screen active">
+  <div class="auth-container">
+    <div class="logo-area">
+      <img src="Pink_Blue_Pastel_Y2K_Retro_Fashion_Logo.png" alt="Missão ENEM" onerror="this.style.display='none'; document.getElementById('logoFallback').style.display='block'">
+      <div id="logoFallback" style="display:none">
+        <div style="font-family:'Fredoka One',cursive;font-size:28px;background:linear-gradient(135deg,#e87db0,#6bb8e0);-webkit-background-clip:text;-webkit-text-fill-color:transparent">🌍 Missão ENEM</div>
+      </div>
+    </div>
+
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchAuthTab('login')">Entrar</button>
+      <button class="auth-tab" onclick="switchAuthTab('register')">Criar Conta</button>
+    </div>
+
+    <div id="loginForm">
+      <div class="form-group">
+        <label>📧 Email</label>
+        <input type="email" id="loginEmail" placeholder="seu@email.com">
+      </div>
+      <div class="form-group">
+        <label>🔒 Senha</label>
+        <input type="password" id="loginPassword" placeholder="••••••••">
+      </div>
+      <button class="btn-primary" onclick="handleLogin()">✨ Entrar na Missão!</button>
+    </div>
+
+    <div id="registerForm" style="display:none">
+      <div class="form-group">
+        <label>👤 Nome</label>
+        <input type="text" id="regName" placeholder="Seu nome">
+      </div>
+      <div class="form-group">
+        <label>📧 Email</label>
+        <input type="email" id="regEmail" placeholder="seu@email.com">
+      </div>
+      <div class="form-group">
+        <label>🔒 Senha</label>
+        <input type="password" id="regPassword" placeholder="mínimo 6 caracteres">
+      </div>
+      <button class="btn-primary" onclick="handleRegister()">🚀 Começar Missão!</button>
+    </div>
+
+    <div class="error-msg" id="authError"></div>
+  </div>
+</div>
+
+<!-- ===== MAIN APP ===== -->
+<div id="appScreen" class="screen">
+  <!-- Top Nav -->
+  <nav class="top-nav">
+    <div class="nav-logo">
+      <img src="Pink_Blue_Pastel_Y2K_Retro_Fashion_Logo.png" alt="ME" onerror="this.style.display='none'">
+      <span>Missão ENEM</span>
+    </div>
+    <div class="nav-user">
+      <div class="nav-points" id="navPoints">⭐ 0</div>
+      <div class="nav-avatar" id="navAvatar" onclick="switchTab('profile')">?</div>
+    </div>
+  </nav>
+
+  <!-- Content -->
+  <div class="content">
+    <!-- HOME TAB -->
+    <div class="tab-content active" id="tab-home">
+      <div class="streak-card">
+        <div class="streak-label">🔥 Sequência de Estudos</div>
+        <div class="streak-number" id="streakNumber">0</div>
+        <div class="streak-sub" id="streakSub">dias consecutivos</div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">⭐</div>
+          <div class="stat-value" id="statPoints">0</div>
+          <div class="stat-label">Pontos</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">📚</div>
+          <div class="stat-value" id="statStudies">0</div>
+          <div class="stat-label">Estudos Enviados</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🎮</div>
+          <div class="stat-value" id="statGames">0</div>
+          <div class="stat-label">Jogos Completos</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🎁</div>
+          <div class="stat-value" id="statRewards">0</div>
+          <div class="stat-label">Recompensas</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🗓️ Progresso do Dia</div>
+        <div style="font-size:13px;color:var(--gray);margin-bottom:8px" id="loginDateInfo">Último login: hoje</div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="streakProgress" style="width:0%"></div>
+        </div>
+        <div style="font-size:12px;color:var(--gray);margin-top:6px;text-align:right" id="streakGoalText">0/30 dias para bônus!</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📋 Últimas Solicitações</div>
+        <div id="homeRequests">
+          <div class="empty-state">
+            <div class="empty-icon">📖</div>
+            <p>Nenhuma solicitação ainda.<br>Comece a estudar!</p>
+          </div>
+        </div>
+        <button class="btn-primary" style="margin-top:12px" onclick="switchTab('study')">📚 Enviar Estudo</button>
+      </div>
+    </div>
+
+    <!-- STUDY TAB -->
+    <div class="tab-content" id="tab-study">
+      <div class="section-title">📚 Enviar Estudo</div>
+
+      <div class="card">
+        <div class="card-title">📸 Fotos do Estudo</div>
+        <p style="font-size:13px;color:var(--gray);margin-bottom:14px">Tire fotos das suas anotações ou do material estudado hoje e envie para ganhar pontos!</p>
+
+        <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+          <div class="upload-icon">📷</div>
+          <p>Toque para adicionar fotos</p>
+          <p style="font-size:11px;margin-top:4px">JPG, PNG até 10MB cada</p>
+        </div>
+        <input type="file" id="fileInput" multiple accept="image/*" onchange="handleFileSelect(event)">
+
+        <div class="preview-grid" id="previewGrid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📝 Detalhes</div>
+        <div class="form-group">
+          <label>O que você estudou hoje?</label>
+          <textarea id="studyDescription" rows="3" placeholder="Ex: Matemática - Funções e Geometria, Redação..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Horas de estudo</label>
+          <select id="studyHours">
+            <option value="1">1 hora</option>
+            <option value="2">2 horas</option>
+            <option value="3">3 horas</option>
+            <option value="4">4 horas</option>
+            <option value="5">5+ horas</option>
+          </select>
+        </div>
+        <button class="btn-primary" onclick="submitStudyRequest()">🚀 Enviar Solicitação!</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📋 Minhas Solicitações</div>
+        <div id="myRequests">
+          <div class="empty-state">
+            <div class="empty-icon">📭</div>
+            <p>Nenhuma solicitação ainda!</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GAMES TAB -->
+    <div class="tab-content" id="tab-games">
+      <div class="section-title">🎮 Mini Games</div>
+      <div class="card" style="background:linear-gradient(135deg,rgba(249,168,201,0.2),rgba(168,216,240,0.2));border-color:var(--pink)">
+        <p style="font-size:13px;font-weight:600;color:var(--dark)">🌟 Jogue para ganhar pontos! Cada game só conta pontos na <strong>primeira vez</strong>. Jogue sempre que quiser praticar!</p>
+      </div>
+      <div id="gamesList">
+        <div class="empty-state">
+          <div class="empty-icon">🎯</div>
+          <p>Nenhum game disponível ainda.<br>O administrador vai adicionar em breve!</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- REWARDS TAB -->
+    <div class="tab-content" id="tab-rewards">
+      <div class="section-title">🎁 Recompensas</div>
+      <div class="card" style="background:linear-gradient(135deg,rgba(255,215,0,0.2),rgba(249,168,201,0.2));border-color:var(--gold)">
+        <div style="display:flex;align-items:center;gap:12px">
+          <div style="font-size:36px">⭐</div>
+          <div>
+            <div style="font-family:'Fredoka One',cursive;font-size:22px" id="rewardsPoints">0 pontos</div>
+            <div style="font-size:13px;color:var(--gray)">disponíveis para trocar</div>
+          </div>
+        </div>
+      </div>
+      <div id="rewardsList">
+        <div class="empty-state">
+          <div class="empty-icon">🎀</div>
+          <p>Nenhuma recompensa disponível ainda!</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROFILE TAB -->
+    <div class="tab-content" id="tab-profile">
+      <div class="profile-hero">
+        <div class="profile-avatar-big" id="profileAvatarBig">?</div>
+        <div class="profile-name" id="profileName">Usuário</div>
+        <div class="profile-email" id="profileEmail">email@email.com</div>
+        <div style="margin-top:12px">
+          <span class="status-badge status-ready">🌟 Estudante ENEM</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🏆 Histórico de Pontos</div>
+        <div id="pointsHistory">
+          <div class="empty-state">
+            <div class="empty-icon">📊</div>
+            <p>Nenhuma atividade ainda!</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">⚙️ Configurações</div>
+        <div class="form-group">
+          <label>Nome de exibição</label>
+          <input type="text" id="editName" placeholder="Seu nome">
+        </div>
+        <button class="btn-secondary" onclick="updateProfile()" style="width:100%;margin-bottom:10px">💾 Salvar</button>
+        <button class="btn-danger" onclick="handleLogout()" style="width:100%">🚪 Sair da Conta</button>
+      </div>
+    </div>
+
+    <!-- ADMIN TAB -->
+    <div class="tab-content" id="tab-admin">
+      <div class="admin-header">
+        <div>
+          <div style="font-family:'Fredoka One',cursive;font-size:20px">Painel Admin</div>
+          <div style="font-size:13px;opacity:0.7;margin-top:2px">Gestão da Missão ENEM</div>
+        </div>
+        <div class="admin-badge">👑 ADMIN</div>
+      </div>
+
+      <div class="h-tabs" id="adminTabs">
+        <button class="h-tab active" onclick="switchAdminTab('requests')">📋 Solicitações</button>
+        <button class="h-tab" onclick="switchAdminTab('games')">🎮 Games</button>
+        <button class="h-tab" onclick="switchAdminTab('rewards')">🎁 Recompensas</button>
+        <button class="h-tab" onclick="switchAdminTab('users')">👥 Usuários</button>
+      </div>
+
+      <!-- ADMIN: Requests -->
+      <div id="adminTab-requests">
+        <div class="section-title">📋 Solicitações Pendentes</div>
+        <div id="adminRequests">
+          <div class="empty-state">
+            <div class="empty-icon">📭</div>
+            <p>Nenhuma solicitação pendente!</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ADMIN: Games -->
+      <div id="adminTab-games" style="display:none">
+        <div class="section-title">🎮 Criar Mini Game</div>
+        <div class="card game-builder-form">
+          <div class="form-group">
+            <label>Título do Game</label>
+            <input type="text" id="gameTitle" placeholder="Ex: Quiz de Matemática">
+          </div>
+          <div class="form-group">
+            <label>Tipo</label>
+            <select id="gameType" onchange="updateGameForm()">
+              <option value="quiz">Quiz (Múltipla Escolha)</option>
+              <option value="scramble">Palavra Embaralhada</option>
+              <option value="truefalse">Verdadeiro ou Falso</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Pontos por completar</label>
+            <input type="number" id="gamePoints" value="50" min="10" max="500">
+          </div>
+
+          <div id="quizBuilder">
+            <div class="form-group">
+              <label>Pergunta</label>
+              <textarea id="quizQuestion" rows="2" placeholder="Digite a pergunta..."></textarea>
+            </div>
+            <label style="font-size:13px;font-weight:700;margin-bottom:8px;display:block">Opções (marque a correta):</label>
+            <div id="quizOptions">
+              <div class="option-row">
+                <input type="text" placeholder="Opção A">
+                <label class="correct-radio"><input type="radio" name="correctOpt" value="0"> Correta</label>
+              </div>
+              <div class="option-row">
+                <input type="text" placeholder="Opção B">
+                <label class="correct-radio"><input type="radio" name="correctOpt" value="1"> Correta</label>
+              </div>
+              <div class="option-row">
+                <input type="text" placeholder="Opção C">
+                <label class="correct-radio"><input type="radio" name="correctOpt" value="2"> Correta</label>
+              </div>
+              <div class="option-row">
+                <input type="text" placeholder="Opção D">
+                <label class="correct-radio"><input type="radio" name="correctOpt" value="3"> Correta</label>
+              </div>
+            </div>
+          </div>
+
+          <div id="scrambleBuilder" style="display:none">
+            <div class="form-group">
+              <label>Palavra ou Termo</label>
+              <input type="text" id="scrambleWord" placeholder="Ex: FOTOSSÍNTESE">
+            </div>
+            <div class="form-group">
+              <label>Dica</label>
+              <input type="text" id="scrambleHint" placeholder="Ex: Processo das plantas...">
+            </div>
+          </div>
+
+          <div id="tfBuilder" style="display:none">
+            <div class="form-group">
+              <label>Afirmação</label>
+              <textarea id="tfStatement" rows="2" placeholder="Ex: O Brasil tem mais de 200 milhões de habitantes."></textarea>
+            </div>
+            <div class="form-group">
+              <label>Resposta correta</label>
+              <select id="tfAnswer">
+                <option value="true">Verdadeiro</option>
+                <option value="false">Falso</option>
+              </select>
+            </div>
+          </div>
+
+          <button class="btn-primary" style="margin-top:8px" onclick="createGame()">✨ Criar Game!</button>
+        </div>
+
+        <div class="section-title" style="margin-top:20px">📋 Games Existentes</div>
+        <div id="adminGamesList"></div>
+      </div>
+
+      <!-- ADMIN: Rewards -->
+      <div id="adminTab-rewards" style="display:none">
+        <div class="section-title">🎁 Criar Recompensa</div>
+        <div class="card game-builder-form">
+          <div class="form-group">
+            <label>Emoji/Ícone</label>
+            <input type="text" id="rewardEmoji" placeholder="🍫" maxlength="4">
+          </div>
+          <div class="form-group">
+            <label>Nome da Recompensa</label>
+            <input type="text" id="rewardName" placeholder="Ex: Doce de Chocolate">
+          </div>
+          <div class="form-group">
+            <label>Descrição</label>
+            <input type="text" id="rewardDesc" placeholder="Uma surpresinha doce! 🍫">
+          </div>
+          <div class="form-group">
+            <label>Custo em Pontos</label>
+            <input type="number" id="rewardCost" value="100" min="10">
+          </div>
+          <div class="form-group">
+            <label>Quantidade disponível (-1 = ilimitado)</label>
+            <input type="number" id="rewardQty" value="-1">
+          </div>
+          <button class="btn-primary" onclick="createReward()">✨ Criar Recompensa!</button>
+        </div>
+
+        <div class="section-title" style="margin-top:20px">📋 Recompensas Ativas</div>
+        <div id="adminRewardsList"></div>
+      </div>
+
+      <!-- ADMIN: Users -->
+      <div id="adminTab-users" style="display:none">
+        <div class="section-title">👥 Usuários</div>
+        <div id="adminUsersList">
+          <div class="empty-state">
+            <div class="empty-icon">👤</div>
+            <p>Nenhum usuário cadastrado ainda.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Nav -->
+  <nav class="bottom-nav" id="bottomNav">
+    <button class="nav-item active" onclick="switchTab('home')">
+      <span class="nav-icon">🏠</span>
+      <span class="nav-label">Início</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('study')">
+      <span class="nav-icon">📚</span>
+      <span class="nav-label">Estudar</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('games')">
+      <span class="nav-icon">🎮</span>
+      <span class="nav-label">Games</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('rewards')">
+      <span class="nav-icon">🎁</span>
+      <span class="nav-label">Trocar</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('profile')">
+      <span class="nav-icon">👤</span>
+      <span class="nav-label">Perfil</span>
+    </button>
+    <button class="nav-item" id="adminNavBtn" style="display:none" onclick="switchTab('admin')">
+      <span class="nav-icon">👑</span>
+      <span class="nav-label">Admin</span>
+    </button>
+  </nav>
+</div>
+
+<!-- GAME MODAL -->
+<div class="modal-overlay" id="gameModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeGameModal()">✕</button>
+    <div class="modal-title" id="gameModalTitle">Mini Game</div>
+    <div id="gameModalContent"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- Firebase -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, updateProfile } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+  import { getFirestore, doc, setDoc, getDoc, updateDoc, collection, addDoc, getDocs, deleteDoc, query, where, orderBy, serverTimestamp, onSnapshot, increment } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+  import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-storage.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyC8a0DTpQCRR9B44Pd3eFMJJYPmInpuHgE",
+    authDomain: "incentivo-stefany.firebaseapp.com",
+    projectId: "incentivo-stefany",
+    storageBucket: "incentivo-stefany.firebasestorage.app",
+    messagingSenderId: "550368604033",
+    appId: "1:550368604033:web:3818f30df6e0839d6a4280",
+    measurementId: "G-QBH8H1W44C"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  const storage = getStorage(app);
+
+  const ADMIN_EMAIL = 'smapietro@gmail.com';
+  const WA_NUMBER = '5515920025072';
+  let currentUser = null;
+  let currentUserData = null;
+  let selectedFiles = [];
+  let activeGameId = null;
+  let activeGameData = null;
+
+  // ===== AUTH =====
+  window.handleLogin = async function() {
+    const email = document.getElementById('loginEmail').value.trim();
+    const pass = document.getElementById('loginPassword').value;
+    const err = document.getElementById('authError');
+    err.classList.remove('show');
+    if (!email || !pass) { showError('Preencha email e senha.'); return; }
+    try {
+      await signInWithEmailAndPassword(auth, email, pass);
+    } catch(e) {
+      showError(getFriendlyError(e.code));
+    }
+  };
+
+  window.handleRegister = async function() {
+    const name = document.getElementById('regName').value.trim();
+    const email = document.getElementById('regEmail').value.trim();
+    const pass = document.getElementById('regPassword').value;
+    if (!name || !email || !pass) { showError('Preencha todos os campos.'); return; }
+    if (pass.length < 6) { showError('Senha muito curta (mínimo 6 caracteres).'); return; }
+    try {
+      const cred = await createUserWithEmailAndPassword(auth, email, pass);
+      await updateProfile(cred.user, { displayName: name });
+      await setDoc(doc(db, 'users', cred.user.uid), {
+        name, email,
+        points: 0,
+        streak: 0,
+        lastLogin: null,
+        totalStudies: 0,
+        totalGames: 0,
+        totalRewards: 0,
+        gamesPlayed: [],
+        createdAt: serverTimestamp()
+      });
+    } catch(e) {
+      showError(getFriendlyError(e.code));
+    }
+  };
+
+  window.handleLogout = async function() {
+    await signOut(auth);
+  };
+
+  function showError(msg) {
+    const err = document.getElementById('authError');
+    err.textContent = msg;
+    err.classList.add('show');
+  }
+
+  function getFriendlyError(code) {
+    const map = {
+      'auth/invalid-email': 'Email inválido.',
+      'auth/user-not-found': 'Usuário não encontrado.',
+      'auth/wrong-password': 'Senha incorreta.',
+      'auth/email-already-in-use': 'Email já cadastrado.',
+      'auth/weak-password': 'Senha muito fraca.',
+      'auth/invalid-credential': 'Email ou senha incorretos.',
+    };
+    return map[code] || 'Erro ao autenticar. Tente novamente.';
+  }
+
+  // ===== AUTH STATE =====
+  onAuthStateChanged(auth, async (user) => {
+    if (user) {
+      currentUser = user;
+      // Ensure user doc exists
+      const userRef = doc(db, 'users', user.uid);
+      let snap = await getDoc(userRef);
+      if (!snap.exists()) {
+        await setDoc(userRef, {
+          name: user.displayName || user.email.split('@')[0],
+          email: user.email,
+          points: 0, streak: 0, lastLogin: null,
+          totalStudies: 0, totalGames: 0, totalRewards: 0,
+          gamesPlayed: [], createdAt: serverTimestamp()
+        });
+        snap = await getDoc(userRef);
+      }
+      currentUserData = snap.data();
+
+      // Check streak
+      await checkStreak(userRef, currentUserData);
+
+      // Refresh data
+      const freshSnap = await getDoc(userRef);
+      currentUserData = freshSnap.data();
+
+      showApp();
+      loadAllData();
+    } else {
+      currentUser = null;
+      currentUserData = null;
+      document.getElementById('authScreen').classList.add('active');
+      document.getElementById('appScreen').classList.remove('active');
+    }
+  });
+
+  async function checkStreak(userRef, data) {
+    const now = new Date();
+    const today = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`;
+    const lastLogin = data.lastLogin;
+
+    if (!lastLogin) {
+      await updateDoc(userRef, { lastLogin: today, streak: 1 });
+      return;
+    }
+    if (lastLogin === today) return; // Same day, no change
+
+    // Check if yesterday
+    const yesterday = new Date(now);
+    yesterday.setDate(yesterday.getDate() - 1);
+    const yKey = `${yesterday.getFullYear()}-${yesterday.getMonth()}-${yesterday.getDate()}`;
+
+    if (lastLogin === yKey) {
+      // Consecutive!
+      const newStreak = (data.streak || 0) + 1;
+      const updates = { lastLogin: today, streak: newStreak };
+      // 30-day bonus
+      if (newStreak >= 30 && newStreak % 30 === 0) {
+        updates.points = (data.points || 0) + 500;
+        setTimeout(() => { showToast('🎉 INCRÍVEL! 30 dias de sequência! +500 pontos!'); launchConfetti(); }, 1500);
+        await addPointsHistory(currentUser.uid, 500, '🔥 Bônus de 30 dias de sequência!');
+      } else if (newStreak % 7 === 0) {
+        updates.points = (data.points || 0) + 50;
+        setTimeout(() => { showToast('🔥 7 dias seguidos! +50 pontos de bônus!'); }, 1500);
+        await addPointsHistory(currentUser.uid, 50, '🔥 Bônus de 7 dias de sequência!');
+      }
+      await updateDoc(userRef, updates);
+    } else {
+      // Streak broken
+      await updateDoc(userRef, { lastLogin: today, streak: 1 });
+      if ((data.streak || 0) > 1) {
+        setTimeout(() => showToast('😢 Sua sequência foi reiniciada. Não desanime!'), 1500);
+      }
+    }
+  }
+
+  function showApp() {
+    document.getElementById('authScreen').classList.remove('active');
+    document.getElementById('appScreen').classList.add('active');
+
+    const isAdmin = currentUser.email === ADMIN_EMAIL;
+    document.getElementById('adminNavBtn').style.display = isAdmin ? 'flex' : 'none';
+
+    // Nav avatar
+    const name = currentUserData.name || currentUser.email;
+    document.getElementById('navAvatar').textContent = name[0].toUpperCase();
+    document.getElementById('navPoints').innerHTML = `⭐ ${currentUserData.points || 0}`;
+
+    // Profile
+    document.getElementById('profileName').textContent = name;
+    document.getElementById('profileEmail').textContent = currentUser.email;
+    document.getElementById('profileAvatarBig').textContent = name[0].toUpperCase();
+    document.getElementById('editName').value = name;
+  }
+
+  function loadAllData() {
+    loadStats();
+    loadMyRequests();
+    loadGames();
+    loadRewards();
+    loadPointsHistory();
+    if (currentUser.email === ADMIN_EMAIL) {
+      loadAdminRequests();
+      loadAdminGames();
+      loadAdminRewards();
+      loadAdminUsers();
+    }
+  }
+
+  // ===== STATS =====
+  function loadStats() {
+    if (!currentUserData) return;
+    const pts = currentUserData.points || 0;
+    const streak = currentUserData.streak || 0;
+    document.getElementById('streakNumber').textContent = streak;
+    document.getElementById('statPoints').textContent = pts;
+    document.getElementById('statStudies').textContent = currentUserData.totalStudies || 0;
+    document.getElementById('statGames').textContent = currentUserData.totalGames || 0;
+    document.getElementById('statRewards').textContent = currentUserData.totalRewards || 0;
+    document.getElementById('navPoints').innerHTML = `⭐ ${pts}`;
+    document.getElementById('rewardsPoints').textContent = `${pts} pontos`;
+    const pct = Math.min((streak / 30) * 100, 100);
+    document.getElementById('streakProgress').style.width = pct + '%';
+    document.getElementById('streakGoalText').textContent = `${Math.min(streak,30)}/30 dias para bônus!`;
+    const streakSub = streak === 1 ? 'dia consecutivo' : 'dias consecutivos';
+    document.getElementById('streakSub').textContent = streakSub;
+    const lastLogin = currentUserData.lastLogin;
+    document.getElementById('loginDateInfo').textContent = `Último login: ${lastLogin || 'hoje'}`;
+  }
+
+  // ===== STUDY REQUEST =====
+  window.handleFileSelect = function(event) {
+    const files = Array.from(event.target.files);
+    selectedFiles = [...selectedFiles, ...files].slice(0, 6);
+    renderPreviews();
+  };
+
+  function renderPreviews() {
+    const grid = document.getElementById('previewGrid');
+    grid.innerHTML = '';
+    selectedFiles.forEach((f, i) => {
+      const url = URL.createObjectURL(f);
+      const img = document.createElement('img');
+      img.src = url;
+      img.className = 'preview-img';
+      img.onclick = () => { selectedFiles.splice(i, 1); renderPreviews(); };
+      grid.appendChild(img);
+    });
+  }
+
+  window.submitStudyRequest = async function() {
+    if (!selectedFiles.length) { showToast('📷 Adicione pelo menos uma foto!'); return; }
+    const desc = document.getElementById('studyDescription').value.trim();
+    const hours = document.getElementById('studyHours').value;
+    if (!desc) { showToast('📝 Descreva o que você estudou!'); return; }
+
+    showToast('📤 Enviando solicitação...');
+
+    try {
+      // Upload images to storage
+      const photoURLs = [];
+      for (const file of selectedFiles) {
+        const storRef = ref(storage, `studies/${currentUser.uid}/${Date.now()}_${file.name}`);
+        const snap = await uploadBytes(storRef, file);
+        const url = await getDownloadURL(snap.ref);
+        photoURLs.push(url);
+      }
+
+      // Create request doc
+      const reqRef = await addDoc(collection(db, 'requests'), {
+        userId: currentUser.uid,
+        userName: currentUserData.name || currentUser.email,
+        userEmail: currentUser.email,
+        description: desc,
+        hours: parseInt(hours),
+        photos: photoURLs,
+        status: 'pending',
+        createdAt: serverTimestamp()
+      });
+
+      // Update user stats
+      await updateDoc(doc(db, 'users', currentUser.uid), {
+        totalStudies: increment(1)
+      });
+
+      // Build WhatsApp message
+      const waMsg = encodeURIComponent(
+        `📚 *Nova Solicitação de Estudo - Missão ENEM!*\n\n` +
+        `👤 *Aluna:* ${currentUserData.name || currentUser.email}\n` +
+        `📖 *Estudou:* ${desc}\n` +
+        `⏰ *Horas:* ${hours}h\n` +
+        `📸 *Fotos:* ${photoURLs.length} foto(s) enviadas\n` +
+        `🆔 *ID:* ${reqRef.id}\n\n` +
+        `Acesse o painel admin para aprovar! 🌟`
+      );
+      window.open(`https://wa.me/${WA_NUMBER}?text=${waMsg}`, '_blank');
+
+      selectedFiles = [];
+      document.getElementById('previewGrid').innerHTML = '';
+      document.getElementById('studyDescription').value = '';
+      document.getElementById('fileInput').value = '';
+      showToast('✅ Solicitação enviada!');
+      launchConfetti();
+      loadMyRequests();
+      loadStats();
+
+      const freshSnap = await getDoc(doc(db, 'users', currentUser.uid));
+      currentUserData = freshSnap.data();
+    } catch(e) {
+      console.error(e);
+      showToast('❌ Erro ao enviar. Tente novamente.');
+    }
+  };
+
+  // ===== LOAD REQUESTS =====
+  async function loadMyRequests() {
+    const q = query(collection(db, 'requests'), where('userId', '==', currentUser.uid), orderBy('createdAt', 'desc'));
+    const snaps = await getDocs(q);
+    const container = document.getElementById('myRequests');
+    const homeContainer = document.getElementById('homeRequests');
+
+    if (snaps.empty) {
+      container.innerHTML = `<div class="empty-state"><div class="empty-icon">📭</div><p>Nenhuma solicitação ainda!</p></div>`;
+      homeContainer.innerHTML = `<div class="empty-state"><div class="empty-icon">📖</div><p>Nenhuma solicitação ainda.<br>Comece a estudar!</p></div>`;
+      return;
+    }
+
+    let html = '';
+    let homeHtml = '';
+    snaps.forEach((d, i) => {
+      const data = d.data();
+      const statusMap = {
+        pending: { label: '⏳ Pendente', cls: 'status-pending' },
+        approved: { label: '✅ Aprovada', cls: 'status-ready' },
+        completed: { label: '🎉 Concluída', cls: 'status-done' },
+        rejected: { label: '❌ Rejeitada', cls: 'status-rejected' }
+      };
+      const st = statusMap[data.status] || statusMap.pending;
+      const date = data.createdAt?.toDate ? data.createdAt.toDate().toLocaleDateString('pt-BR') : 'agora';
+
+      html += `
+        <div class="request-card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start">
+            <div>
+              <div style="font-weight:700;font-size:14px">${data.description}</div>
+              <div style="font-size:12px;color:var(--gray);margin-top:2px">${data.hours}h • ${date}</div>
+            </div>
+            <span class="status-badge ${st.cls}">${st.label}</span>
+          </div>
+          ${data.photos?.length ? `<div class="request-photos">${data.photos.map(p=>`<img src="${p}" alt="foto">`).join('')}</div>` : ''}
+        </div>`;
+
+      if (i < 2) homeHtml += `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #f0f0f0">
+          <div style="font-size:13px;font-weight:600">${data.description.substring(0,30)}...</div>
+          <span class="status-badge ${st.cls}" style="font-size:11px">${st.label}</span>
+        </div>`;
+    });
+
+    container.innerHTML = html;
+    homeContainer.innerHTML = homeHtml;
+  }
+
+  // ===== GAMES =====
+  async function loadGames() {
+    const snaps = await getDocs(collection(db, 'games'));
+    const container = document.getElementById('gamesList');
+    if (snaps.empty) {
+      container.innerHTML = `<div class="empty-state"><div class="empty-icon">🎯</div><p>Nenhum game disponível ainda.</p></div>`;
+      return;
+    }
+    const played = currentUserData.gamesPlayed || [];
+    let html = '';
+    snaps.forEach(d => {
+      const g = d.data();
+      const isPlayed = played.includes(d.id);
+      const typeEmoji = { quiz: '❓', scramble: '🔤', truefalse: '✅' };
+      html += `
+        <div class="game-card ${isPlayed ? 'played' : ''}" onclick="openGame('${d.id}')">
+          <div class="game-header">
+            <div class="game-title">${typeEmoji[g.type] || '🎮'} ${g.title}</div>
+            <div class="game-points">⭐ ${g.points} pts</div>
+          </div>
+          <div style="font-size:12px;color:var(--gray);margin-top:8px;font-weight:600">
+            ${isPlayed ? '✓ Jogado (sem pontos novos)' : '🆕 Novo! Jogue para ganhar pontos'}
+          </div>
+        </div>`;
+    });
+    container.innerHTML = html;
+  }
+
+  window.openGame = async function(gameId) {
+    const snap = await getDoc(doc(db, 'games', gameId));
+    if (!snap.exists()) return;
+    activeGameId = gameId;
+    activeGameData = snap.data();
+    document.getElementById('gameModalTitle').textContent = activeGameData.title;
+    renderGameContent(activeGameData);
+    document.getElementById('gameModal').classList.add('show');
+  };
+
+  function renderGameContent(g) {
+    const c = document.getElementById('gameModalContent');
+    if (g.type === 'quiz') {
+      const opts = g.options.map((o, i) => `<div class="quiz-option" id="opt_${i}" onclick="answerQuiz(${i})">${String.fromCharCode(65+i)}) ${o}</div>`).join('');
+      c.innerHTML = `<div class="quiz-question">${g.question}</div><div class="quiz-options">${opts}</div><div id="quizFeedback" style="margin-top:16px"></div>`;
+    } else if (g.type === 'scramble') {
+      const scrambled = shuffleWord(g.word.toUpperCase());
+      c.innerHTML = `
+        <p style="font-size:13px;color:var(--gray);margin-bottom:8px">💡 <strong>Dica:</strong> ${g.hint}</p>
+        <div class="word-scramble">${scrambled}</div>
+        <p style="font-size:13px;color:var(--gray);margin-bottom:8px;text-align:center">Descubra a palavra embaralhada!</p>
+        <input type="text" class="word-input" id="scrambleInput" placeholder="?" oninput="this.value=this.value.toUpperCase()" maxlength="${g.word.length}">
+        <button class="btn-primary" style="margin-top:12px" onclick="checkScramble()">Verificar! 🔍</button>
+        <div id="scrambleFeedback" style="margin-top:12px"></div>`;
+    } else if (g.type === 'truefalse') {
+      c.innerHTML = `
+        <div class="quiz-question">${g.statement}</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px">
+          <button class="btn-primary" style="background:linear-gradient(135deg,#4CAF50,#2e7d32)" onclick="answerTF('true')">✅ Verdadeiro</button>
+          <button class="btn-primary" style="background:linear-gradient(135deg,#f44336,#b71c1c)" onclick="answerTF('false')">❌ Falso</button>
+        </div>
+        <div id="tfFeedback" style="margin-top:16px"></div>`;
+    }
+  }
+
+  function shuffleWord(word) {
+    return word.split('').sort(() => Math.random() - 0.5).join(' ');
+  }
+
+  window.answerQuiz = async function(idx) {
+    const g = activeGameData;
+    const opts = document.querySelectorAll('.quiz-option');
+    opts.forEach(o => o.style.pointerEvents = 'none');
+    const correct = idx === g.correctIndex;
+    opts[idx].classList.add(correct ? 'correct' : 'wrong');
+    if (!correct) opts[g.correctIndex].classList.add('correct');
+    const fb = document.getElementById('quizFeedback');
+    if (correct) {
+      fb.innerHTML = `<div style="text-align:center;font-size:24px">🎉</div><div style="text-align:center;font-weight:700;color:var(--success)">Correto! Parabéns!</div>`;
+      await completeGame();
+    } else {
+      fb.innerHTML = `<div style="text-align:center;font-size:24px">😅</div><div style="text-align:center;font-weight:700;color:var(--danger)">Errou! Mas continue tentando!</div>`;
+    }
+  };
+
+  window.checkScramble = async function() {
+    const answer = document.getElementById('scrambleInput').value.trim().toUpperCase();
+    const correct = answer === activeGameData.word.toUpperCase();
+    const fb = document.getElementById('scrambleFeedback');
+    if (correct) {
+      fb.innerHTML = `<div style="text-align:center;font-size:24px">🎉</div><div style="text-align:center;font-weight:700;color:var(--success)">Correto!</div>`;
+      await completeGame();
+    } else {
+      fb.innerHTML = `<div style="text-align:center;font-weight:700;color:var(--danger)">Tente novamente! 💪</div>`;
+    }
+  };
+
+  window.answerTF = async function(answer) {
+    const correct = answer === activeGameData.correctAnswer;
+    const fb = document.getElementById('tfFeedback');
+    document.querySelectorAll('#gameModalContent button').forEach(b => b.style.pointerEvents = 'none');
+    if (correct) {
+      fb.innerHTML = `<div style="text-align:center;font-size:24px">🎉</div><div style="text-align:center;font-weight:700;color:var(--success)">Correto!</div>`;
+      await completeGame();
+    } else {
+      const rightText = activeGameData.correctAnswer === 'true' ? 'Verdadeiro' : 'Falso';
+      fb.innerHTML = `<div style="text-align:center;font-weight:700;color:var(--danger)">Errou! A resposta é ${rightText}.</div>`;
+    }
+  };
+
+  async function completeGame() {
+    const played = currentUserData.gamesPlayed || [];
+    const isFirstTime = !played.includes(activeGameId);
+    const pts = isFirstTime ? (activeGameData.points || 50) : 0;
+
+    if (isFirstTime) {
+      const newPlayed = [...played, activeGameId];
+      await updateDoc(doc(db, 'users', currentUser.uid), {
+        gamesPlayed: newPlayed,
+        points: increment(pts),
+        totalGames: increment(1)
+      });
+      await addPointsHistory(currentUser.uid, pts, `🎮 Completou: ${activeGameData.title}`);
+      showToast(`🎉 +${pts} pontos!`);
+      launchConfetti();
+    } else {
+      showToast('✅ Você já ganhou pontos por esse game!');
+    }
+
+    const fresh = await getDoc(doc(db, 'users', currentUser.uid));
+    currentUserData = fresh.data();
+    loadStats();
+    loadGames();
+  }
+
+  window.closeGameModal = function() {
+    document.getElementById('gameModal').classList.remove('show');
+    activeGameId = null;
+    activeGameData = null;
+  };
+
+  // ===== REWARDS =====
+  async function loadRewards() {
+    const snaps = await getDocs(collection(db, 'rewards'));
+    const container = document.getElementById('rewardsList');
+    if (snaps.empty) {
+      container.innerHTML = `<div class="empty-state"><div class="empty-icon">🎀</div><p>Nenhuma recompensa disponível!</p></div>`;
+      return;
+    }
+    let html = '';
+    snaps.forEach(d => {
+      const r = d.data();
+      if (!r.active) return;
+      const qtyText = r.qty === -1 ? 'Ilimitado' : `${r.qty} disponíveis`;
+      html += `
+        <div class="reward-card">
+          <div class="reward-emoji">${r.emoji || '🎁'}</div>
+          <div class="reward-info">
+            <div class="reward-name">${r.name}</div>
+            <div class="reward-desc">${r.description || ''}</div>
+            <div class="reward-cost">⭐ ${r.cost} pontos • ${qtyText}</div>
+          </div>
+          <button class="btn-secondary" onclick="redeemReward('${d.id}')">Resgatar</button>
+        </div>`;
+    });
+    container.innerHTML = html || `<div class="empty-state"><div class="empty-icon">🎀</div><p>Nenhuma recompensa disponível!</p></div>`;
+  }
+
+  window.redeemReward = async function(rewardId) {
+    const snap = await getDoc(doc(db, 'rewards', rewardId));
+    if (!snap.exists()) return;
+    const r = snap.data();
+    const pts = currentUserData.points || 0;
+    if (pts < r.cost) { showToast(`❌ Pontos insuficientes! Você tem ${pts}pts, precisa de ${r.cost}pts.`); return; }
+    if (r.qty === 0) { showToast('❌ Recompensa esgotada!'); return; }
+
+    if (!confirm(`Resgatar "${r.name}" por ${r.cost} pontos?`)) return;
+
+    await updateDoc(doc(db, 'users', currentUser.uid), {
+      points: increment(-r.cost),
+      totalRewards: increment(1)
+    });
+    if (r.qty > 0) await updateDoc(doc(db, 'rewards', rewardId), { qty: r.qty - 1 });
+
+    await addDoc(collection(db, 'redemptions'), {
+      userId: currentUser.uid,
+      userName: currentUserData.name,
+      rewardId, rewardName: r.name, rewardEmoji: r.emoji,
+      cost: r.cost,
+      status: 'pending',
+      createdAt: serverTimestamp()
+    });
+
+    await addPointsHistory(currentUser.uid, -r.cost, `🎁 Resgatou: ${r.emoji} ${r.name}`);
+
+    const fresh = await getDoc(doc(db, 'users', currentUser.uid));
+    currentUserData = fresh.data();
+    loadStats();
+    loadRewards();
+    showToast(`🎉 ${r.emoji} ${r.name} resgatada!`);
+    launchConfetti();
+
+    // Notify via WhatsApp
+    const waMsg = encodeURIComponent(
+      `🎁 *Resgate de Recompensa - Missão ENEM!*\n\n` +
+      `👤 *Aluna:* ${currentUserData.name}\n` +
+      `🎀 *Recompensa:* ${r.emoji} ${r.name}\n` +
+      `⭐ *Custo:* ${r.cost} pontos\n\n` +
+      `Prepare a recompensa dela! 💕`
+    );
+    window.open(`https://wa.me/${WA_NUMBER}?text=${waMsg}`, '_blank');
+  };
+
+  // ===== POINTS HISTORY =====
+  async function loadPointsHistory() {
+    const q = query(collection(db, 'users', currentUser.uid, 'history'), orderBy('createdAt', 'desc'));
+    const snaps = await getDocs(q);
+    const container = document.getElementById('pointsHistory');
+    if (snaps.empty) {
+      container.innerHTML = `<div class="empty-state"><div class="empty-icon">📊</div><p>Nenhuma atividade ainda!</p></div>`;
+      return;
+    }
+    let html = '';
+    snaps.forEach(d => {
+      const h = d.data();
+      const date = h.createdAt?.toDate ? h.createdAt.toDate().toLocaleDateString('pt-BR') : '';
+      const plus = h.points > 0;
+      html += `
+        <div class="history-item">
+          <div>
+            <div class="history-desc">${h.description}</div>
+            <div class="history-date">${date}</div>
+          </div>
+          <div class="history-pts ${plus ? 'plus' : 'minus'}">${plus ? '+' : ''}${h.points}</div>
+        </div>`;
+    });
+    container.innerHTML = html;
+  }
+
+  async function addPointsHistory(uid, points, description) {
+    await addDoc(collection(db, 'users', uid, 'history'), {
+      points, description, createdAt: serverTimestamp()
+    });
+  }
+
+  // ===== PROFILE =====
+  window.updateProfile = async function() {
+    const name = document.getElementById('editName').value.trim();
+    if (!name) return;
+    await updateDoc(doc(db, 'users', currentUser.uid), { name });
+    currentUserData.name = name;
+    document.getElementById('profileName').textContent = name;
+    document.getElementById('navAvatar').textContent = name[0].toUpperCase();
+    document.getElementById('profileAvatarBig').textContent = name[0].toUpperCase();
+    showToast('✅ Perfil atualizado!');
+  };
+
+  // ===== ADMIN =====
+  async function loadAdminRequests() {
+    const q = query(collection(db, 'requests'), orderBy('createdAt', 'desc'));
+    const snaps = await getDocs(q);
+    const container = document.getElementById('adminRequests');
+    if (snaps.empty) {
+      container.innerHTML = `<div class="empty-state"><div class="empty-icon">📭</div><p>Nenhuma solicitação!</p></div>`;
+      return;
+    }
+    let html = '';
+    snaps.forEach(d => {
+      const r = d.data();
+      const statusMap = {
+        pending: { label: '⏳ Pendente', cls: 'status-pending' },
+        approved: { label: '✅ Aprovada', cls: 'status-ready' },
+        completed: { label: '🎉 Concluída', cls: 'status-done' },
+        rejected: { label: '❌ Rejeitada', cls: 'status-rejected' }
+      };
+      const st = statusMap[r.status] || statusMap.pending;
+      const date = r.createdAt?.toDate ? r.createdAt.toDate().toLocaleDateString('pt-BR') : '';
+      const photos = r.photos?.map(p => `<a href="${p}" target="_blank"><img src="${p}" alt="foto"></a>`).join('') || '';
+      html += `
+        <div class="request-card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start">
+            <div>
+              <div style="font-weight:800;font-size:15px">${r.userName}</div>
+              <div style="font-size:13px;color:var(--dark);margin-top:2px">${r.description}</div>
+              <div style="font-size:11px;color:var(--gray);margin-top:2px">${r.hours}h de estudo • ${date}</div>
+            </div>
+            <span class="status-badge ${st.cls}">${st.label}</span>
+          </div>
+          ${photos ? `<div class="request-photos">${photos}</div>` : ''}
+          <div class="request-actions" style="margin-top:10px">
+            ${r.status === 'pending' ? `
+              <button class="btn-secondary" onclick="updateRequestStatus('${d.id}','${r.userId}','approved')">✅ Aprovar</button>
+              <button class="btn-danger" onclick="updateRequestStatus('${d.id}','${r.userId}','rejected')">❌ Rejeitar</button>
+            ` : ''}
+            ${r.status === 'approved' ? `<button class="btn-secondary" onclick="updateRequestStatus('${d.id}','${r.userId}','completed')">🎉 Concluir</button>` : ''}
+            <button class="btn-secondary" onclick="sendGameByWA('${r.userName}')">🎮 Enviar Game</button>
+          </div>
+        </div>`;
+    });
+    container.innerHTML = html;
+  }
+
+  window.updateRequestStatus = async function(reqId, userId, status) {
+    await updateDoc(doc(db, 'requests', reqId), { status });
+    if (status === 'approved') {
+      await updateDoc(doc(db, 'users', userId), { points: increment(20) });
+      await addPointsHistory(userId, 20, '📚 Estudo aprovado pelo admin!');
+      showToast('✅ Aprovado! +20 pontos para a aluna!');
+    } else if (status === 'completed') {
+      await updateDoc(doc(db, 'users', userId), { points: increment(50) });
+      await addPointsHistory(userId, 50, '🎉 Missão de estudo concluída!');
+      showToast('🎉 Concluído! +50 pontos para a aluna!');
+    } else {
+      showToast('❌ Solicitação rejeitada.');
+    }
+    loadAdminRequests();
+  };
+
+  window.sendGameByWA = function(userName) {
+    const waMsg = encodeURIComponent(
+      `🎮 *Mini Game enviado - Missão ENEM!*\n\n` +
+      `Oi ${userName}! 🌟\n` +
+      `Acesse o site da Missão ENEM para jogar seus mini games e ganhar ainda mais pontos! 💕\n\n` +
+      `Você está indo muito bem! Continue assim! 🚀`
+    );
+    window.open(`https://wa.me/${WA_NUMBER}?text=${waMsg}`, '_blank');
+  };
+
+  // ===== ADMIN GAMES =====
+  window.updateGameForm = function() {
+    const type = document.getElementById('gameType').value;
+    document.getElementById('quizBuilder').style.display = type === 'quiz' ? 'block' : 'none';
+    document.getElementById('scrambleBuilder').style.display = type === 'scramble' ? 'block' : 'none';
+    document.getElementById('tfBuilder').style.display = type === 'truefalse' ? 'block' : 'none';
+  };
+
+  window.createGame = async function() {
+    const title = document.getElementById('gameTitle').value.trim();
+    const type = document.getElementById('gameType').value;
+    const points = parseInt(document.getElementById('gamePoints').value) || 50;
+    if (!title) { showToast('❌ Dê um título ao game!'); return; }
+
+    let gameData = { title, type, points, createdAt: serverTimestamp() };
+
+    if (type === 'quiz') {
+      const question = document.getElementById('quizQuestion').value.trim();
+      const optEls = document.querySelectorAll('#quizOptions .option-row input[type=text]');
+      const options = Array.from(optEls).map(e => e.value.trim()).filter(Boolean);
+      const correctEl = document.querySelector('input[name=correctOpt]:checked');
+      if (!question || options.length < 2 || !correctEl) { showToast('❌ Preencha a pergunta e opções!'); return; }
+      gameData = { ...gameData, question, options, correctIndex: parseInt(correctEl.value) };
+    } else if (type === 'scramble') {
+      const word = document.getElementById('scrambleWord').value.trim().toUpperCase();
+      const hint = document.getElementById('scrambleHint').value.trim();
+      if (!word) { showToast('❌ Digite a palavra!'); return; }
+      gameData = { ...gameData, word, hint };
+    } else if (type === 'truefalse') {
+      const statement = document.getElementById('tfStatement').value.trim();
+      const correctAnswer = document.getElementById('tfAnswer').value;
+      if (!statement) { showToast('❌ Digite a afirmação!'); return; }
+      gameData = { ...gameData, statement, correctAnswer };
+    }
+
+    await addDoc(collection(db, 'games'), gameData);
+    showToast('✅ Game criado!');
+    document.getElementById('gameTitle').value = '';
+    loadAdminGames();
+    loadGames();
+  };
+
+  async function loadAdminGames() {
+    const snaps = await getDocs(collection(db, 'games'));
+    const container = document.getElementById('adminGamesList');
+    if (snaps.empty) { container.innerHTML = `<div class="empty-state"><div class="empty-icon">🎮</div><p>Nenhum game criado!</p></div>`; return; }
+    let html = '';
+    snaps.forEach(d => {
+      const g = d.data();
+      html += `
+        <div class="request-card" style="display:flex;align-items:center;justify-content:space-between">
+          <div>
+            <div style="font-weight:700">${g.title}</div>
+            <div style="font-size:12px;color:var(--gray)">${g.type} • ${g.points} pts</div>
+          </div>
+          <button class="btn-danger" onclick="deleteGame('${d.id}')">🗑️</button>
+        </div>`;
+    });
+    container.innerHTML = html;
+  }
+
+  window.deleteGame = async function(id) {
+    if (!confirm('Deletar este game?')) return;
+    await deleteDoc(doc(db, 'games', id));
+    showToast('🗑️ Game removido!');
+    loadAdminGames();
+    loadGames();
+  };
+
+  // ===== ADMIN REWARDS =====
+  window.createReward = async function() {
+    const emoji = document.getElementById('rewardEmoji').value.trim() || '🎁';
+    const name = document.getElementById('rewardName').value.trim();
+    const description = document.getElementById('rewardDesc').value.trim();
+    const cost = parseInt(document.getElementById('rewardCost').value) || 100;
+    const qty = parseInt(document.getElementById('rewardQty').value);
+    if (!name) { showToast('❌ Dê um nome à recompensa!'); return; }
+    await addDoc(collection(db, 'rewards'), { emoji, name, description, cost, qty, active: true, createdAt: serverTimestamp() });
+    showToast('✅ Recompensa criada!');
+    document.getElementById('rewardEmoji').value = '';
+    document.getElementById('rewardName').value = '';
+    document.getElementById('rewardDesc').value = '';
+    loadAdminRewards();
+    loadRewards();
+  };
+
+  async function loadAdminRewards() {
+    const snaps = await getDocs(collection(db, 'rewards'));
+    const container = document.getElementById('adminRewardsList');
+    if (snaps.empty) { container.innerHTML = `<div class="empty-state"><div class="empty-icon">🎁</div><p>Nenhuma recompensa!</p></div>`; return; }
+    let html = '';
+    snaps.forEach(d => {
+      const r = d.data();
+      html += `
+        <div class="request-card" style="display:flex;align-items:center;justify-content:space-between">
+          <div style="display:flex;align-items:center;gap:12px">
+            <div style="font-size:28px">${r.emoji || '🎁'}</div>
+            <div>
+              <div style="font-weight:700">${r.name}</div>
+              <div style="font-size:12px;color:var(--gray)">${r.cost} pts • ${r.qty === -1 ? '∞' : r.qty} disp.</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn-secondary" onclick="toggleReward('${d.id}','${r.active}')">${r.active ? '🙈 Ocultar' : '👁️ Mostrar'}</button>
+            <button class="btn-danger" onclick="deleteReward('${d.id}')">🗑️</button>
+          </div>
+        </div>`;
+    });
+    container.innerHTML = html;
+  }
+
+  window.toggleReward = async function(id, active) {
+    await updateDoc(doc(db, 'rewards', id), { active: active !== 'true' });
+    loadAdminRewards();
+    loadRewards();
+  };
+
+  window.deleteReward = async function(id) {
+    if (!confirm('Deletar esta recompensa?')) return;
+    await deleteDoc(doc(db, 'rewards', id));
+    showToast('🗑️ Recompensa removida!');
+    loadAdminRewards();
+    loadRewards();
+  };
+
+  // ===== ADMIN USERS =====
+  async function loadAdminUsers() {
+    const snaps = await getDocs(collection(db, 'users'));
+    const container = document.getElementById('adminUsersList');
+    if (snaps.empty) { container.innerHTML = `<div class="empty-state"><div class="empty-icon">👤</div><p>Nenhum usuário!</p></div>`; return; }
+    let html = '';
+    snaps.forEach(d => {
+      const u = d.data();
+      if (u.email === ADMIN_EMAIL) return;
+      html += `
+        <div class="request-card">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div style="display:flex;align-items:center;gap:12px">
+              <div class="nav-avatar">${(u.name||'?')[0].toUpperCase()}</div>
+              <div>
+                <div style="font-weight:700">${u.name || 'Sem nome'}</div>
+                <div style="font-size:12px;color:var(--gray)">${u.email}</div>
+              </div>
+            </div>
+            <div style="text-align:right">
+              <div style="font-family:'Fredoka One',cursive;font-size:20px;color:var(--gold)">⭐ ${u.points || 0}</div>
+              <div style="font-size:11px;color:var(--gray)">🔥 ${u.streak || 0} dias</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:10px">
+            <button class="btn-secondary" onclick="grantPoints('${d.id}','${u.name}')">⭐ Dar Pontos</button>
+            <button class="btn-danger" onclick="removePoints('${d.id}','${u.name}')">💔 Remover Pontos</button>
+          </div>
+        </div>`;
+    });
+    container.innerHTML = html;
+  }
+
+  window.grantPoints = async function(uid, name) {
+    const pts = parseInt(prompt(`Quantos pontos dar para ${name}?`));
+    if (!pts || pts <= 0) return;
+    await updateDoc(doc(db, 'users', uid), { points: increment(pts) });
+    await addPointsHistory(uid, pts, `⭐ Pontos extras do administrador!`);
+    showToast(`✅ +${pts} pontos para ${name}!`);
+    loadAdminUsers();
+  };
+
+  window.removePoints = async function(uid, name) {
+    const pts = parseInt(prompt(`Quantos pontos remover de ${name}?`));
+    if (!pts || pts <= 0) return;
+    await updateDoc(doc(db, 'users', uid), { points: increment(-pts) });
+    await addPointsHistory(uid, -pts, `💔 Pontos removidos pelo administrador.`);
+    showToast(`🗑️ -${pts} pontos de ${name}.`);
+    loadAdminUsers();
+  };
+
+  // Make updateProfile available
+  window.updateProfile = async function() {
+    const name = document.getElementById('editName').value.trim();
+    if (!name) return;
+    await updateDoc(doc(db, 'users', currentUser.uid), { name });
+    await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js")
+      .then(m => m.updateProfile(currentUser, { displayName: name }));
+    currentUserData.name = name;
+    document.getElementById('profileName').textContent = name;
+    document.getElementById('navAvatar').textContent = name[0].toUpperCase();
+    document.getElementById('profileAvatarBig').textContent = name[0].toUpperCase();
+    showToast('✅ Perfil atualizado!');
+  };
+</script>
+
+<script>
+  // ===== UI HELPERS =====
+  window.switchAuthTab = function(tab) {
+    document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+    event.target.classList.add('active');
+    document.getElementById('loginForm').style.display = tab === 'login' ? 'block' : 'none';
+    document.getElementById('registerForm').style.display = tab === 'register' ? 'block' : 'none';
+    document.getElementById('authError').classList.remove('show');
+  };
+
+  window.switchTab = function(tab) {
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.getElementById(`tab-${tab}`).classList.add('active');
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    const navMap = { home: 0, study: 1, games: 2, rewards: 3, profile: 4, admin: 5 };
+    const navItems = document.querySelectorAll('.nav-item');
+    if (navMap[tab] !== undefined && navItems[navMap[tab]]) navItems[navMap[tab]].classList.add('active');
+  };
+
+  window.switchAdminTab = function(tab) {
+    document.querySelectorAll('[id^="adminTab-"]').forEach(t => t.style.display = 'none');
+    document.getElementById(`adminTab-${tab}`).style.display = 'block';
+    document.querySelectorAll('.h-tab').forEach(t => t.classList.remove('active'));
+    event.target.classList.add('active');
+  };
+
+  window.showToast = function(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+  };
+
+  window.launchConfetti = function() {
+    const colors = ['#F9A8C9', '#A8D8F0', '#FFD700', '#e87db0', '#6bb8e0'];
+    for (let i = 0; i < 60; i++) {
+      const c = document.createElement('div');
+      c.className = 'confetti-piece';
+      c.style.cssText = `
+        left: ${Math.random() * 100}vw;
+        top: -20px;
+        background: ${colors[Math.floor(Math.random() * colors.length)]};
+        width: ${6 + Math.random() * 10}px;
+        height: ${6 + Math.random() * 10}px;
+        border-radius: ${Math.random() > 0.5 ? '50%' : '0'};
+        animation-duration: ${1.5 + Math.random() * 2}s;
+        animation-delay: ${Math.random() * 0.5}s;
+      `;
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 4000);
+    }
+  };
+
+  // BG Bubbles
+  function createBubbles() {
+    const container = document.getElementById('bgBubbles');
+    const colors = ['#F9A8C9', '#A8D8F0', '#e87db0'];
+    for (let i = 0; i < 12; i++) {
+      const b = document.createElement('div');
+      b.className = 'bubble';
+      const size = 30 + Math.random() * 80;
+      b.style.cssText = `
+        width: ${size}px; height: ${size}px;
+        left: ${Math.random() * 100}%;
+        background: ${colors[Math.floor(Math.random() * colors.length)]};
+        animation-duration: ${8 + Math.random() * 12}s;
+        animation-delay: ${Math.random() * -15}s;
+      `;
+      container.appendChild(b);
+    }
+  }
+  createBubbles();
+
+  // Enter key on login
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      const loginForm = document.getElementById('loginForm');
+      const regForm = document.getElementById('registerForm');
+      if (loginForm.style.display !== 'none' || !loginForm.parentElement) window.handleLogin?.();
+    }
+  });
+</script>
+</body>
+</html>
